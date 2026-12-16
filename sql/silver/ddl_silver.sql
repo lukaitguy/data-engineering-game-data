@@ -32,12 +32,28 @@ IF OBJECT_ID('silver.sessions', 'U') IS NOT NULL
 
 GO
 
-CREATE TABLE silver.sessions(
-	user_id NVARCHAR(50),
-	timestamp DATETIME2,
-	state NVARCHAR(50),
-	device_os NVARCHAR(10),
-	create_date DATETIME2 DEFAULT GETDATE()
+CREATE TABLE silver.sessions (
+    user_id            NVARCHAR(100)  NOT NULL,
+    session_number     INT            NOT NULL,
+    session_start_utc  DATETIME2(0)   NOT NULL,
+    session_end_utc    DATETIME2(0)   NOT NULL,
+    duration_seconds   BIGINT         NOT NULL,
+    device_os          NVARCHAR(20)   NULL,      
+    ping_count         INT            NOT NULL,
+    create_date  DATETIME2(0)   	  DEFAULT GETDATE()
+        CONSTRAINT DF_silver_sessions_load_date DEFAULT SYSUTCDATETIME(),
+
+    CONSTRAINT PK_silver_sessions
+        PRIMARY KEY (user_id, session_number),
+
+    CONSTRAINT CK_silver_sessions_times
+        CHECK (session_end_utc >= session_start_utc),
+    CONSTRAINT CK_silver_sessions_duration
+        CHECK (duration_seconds >= 0),
+    CONSTRAINT CK_silver_sessions_pings
+        CHECK (ping_count >= 1),
+    CONSTRAINT CK_silver_sessions_device_os
+        CHECK (device_os IN ('iOS', 'Android'))
 );
 
 IF OBJECT_ID('silver.match_start', 'U') IS NOT NULL
