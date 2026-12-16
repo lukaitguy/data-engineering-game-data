@@ -40,8 +40,7 @@ CREATE TABLE silver.sessions (
     duration_seconds   BIGINT         NOT NULL,
     device_os          NVARCHAR(20)   NULL,      
     ping_count         INT            NOT NULL,
-    create_date  DATETIME2(0)   	  DEFAULT GETDATE()
-        CONSTRAINT DF_silver_sessions_load_date DEFAULT SYSUTCDATETIME(),
+    create_date  DATETIME2(0)   	  DEFAULT GETDATE(),
 
     CONSTRAINT PK_silver_sessions
         PRIMARY KEY (user_id, session_number),
@@ -52,8 +51,6 @@ CREATE TABLE silver.sessions (
         CHECK (duration_seconds >= 0),
     CONSTRAINT CK_silver_sessions_pings
         CHECK (ping_count >= 1),
-    CONSTRAINT CK_silver_sessions_device_os
-        CHECK (device_os IN ('iOS', 'Android'))
 );
 
 IF OBJECT_ID('silver.match_start', 'U') IS NOT NULL
